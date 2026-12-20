@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "k3-portrait-v1",
+  "reference_firmware": "3.2.1",
+  "cpu": "armv6l",
+  "width": 600,
+  "height": 800,
+  "orientation": "portrait",
+  "asset": {
+    "format": "pgm-p5",
+    "bits_per_pixel": 8,
+    "levels": [
+      0,
+      17,
+      34,
+      51,
+      68,
+      85,
+      102,
+      119,
+      136,
+      153,
+      170,
+      187,
+      204,
+      221,
+      238,
+      255
+    ]
+  },
+  "framebuffer": {
+    "bits_per_pixel": 4,
+    "reference_stride": 300
+  },
+  "keymap": "measured-per-device"
+}

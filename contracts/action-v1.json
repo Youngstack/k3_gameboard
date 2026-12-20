@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "actions": {
+    "SELECT_A": 1,
+    "SELECT_B": 2,
+    "CONFIRM": 3,
+    "NEXT": 4,
+    "PREV": 5,
+    "ARCHIVE": 6,
+    "BACK": 7,
+    "EXIT": 8,
+    "RESUME": 9
+  },
+  "edges": {
+    "press": 1,
+    "release": 2,
+    "repeat": 3
+  },
+  "views": {
+    "call": [
+      "SELECT_A",
+      "SELECT_B",
+      "ARCHIVE",
+      "BACK",
+      "EXIT",
+      "RESUME"
+    ],
+    "selected": [
+      "SELECT_A",
+      "SELECT_B",
+      "CONFIRM",
+      "ARCHIVE",
+      "BACK",
+      "EXIT",
+      "RESUME"
+    ],
+    "confirmed": [
+      "ARCHIVE",
+      "EXIT",
+      "RESUME"
+    ],
+    "archive": [
+      "NEXT",
+      "PREV",
+      "BACK",
+      "EXIT",
+      "RESUME"
+    ]
+  }
+}

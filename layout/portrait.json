@@ -1,0 +1,14 @@
+{
+  "revision": 1,
+  "width": 600,
+  "height": 800,
+  "margin_x": 32,
+  "body_sizes": [24, 26, 28],
+  "body_line_gap": 10,
+  "body_start": 171,
+  "body_limit": 425,
+  "option_start": 438,
+  "footer_start": 738,
+  "levels": 16,
+  "art_direction": "电报纸：黑色题头、疏朗正文、状态以底纹和文字双重区分。"
+}

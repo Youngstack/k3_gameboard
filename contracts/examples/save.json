@@ -1,0 +1,16 @@
+{
+  "save_version": 1,
+  "story_id": "m1",
+  "revision": 1,
+  "slot_seq": 1,
+  "node_id": "call",
+  "page": 0,
+  "view_stack": [],
+  "flags": [],
+  "inventory": [],
+  "choices": [],
+  "start_day": "2026-12-20",
+  "max_day": 1,
+  "applied_ids": [],
+  "checksum": "0000000000000000000000000000000000000000000000000000000000000000"
+}

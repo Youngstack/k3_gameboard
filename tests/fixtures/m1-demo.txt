@@ -1,0 +1,9 @@
+# 来电 → 高亮 A → 档案两页 → 回到高亮 → 确认。
+SELECT_A
+ARCHIVE
+NEXT
+BACK
+CONFIRM press
+CONFIRM repeat
+CONFIRM release
+EXIT

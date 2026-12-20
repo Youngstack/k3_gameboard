@@ -1,0 +1,3 @@
+# G02 evidence baselines; Python 3.12 was used for the recorded build.
+Pillow==13.0.0
+fonttools==4.61.1
