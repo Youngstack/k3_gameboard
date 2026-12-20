@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "path": "AA",
+      "recipient": "电台",
+      "reply": "台长要求核对呼号",
+      "decision": "核验后转发",
+      "ending": "送达",
+      "artifact": "电台回执"
+    },
+    {
+      "path": "AB",
+      "recipient": "电台",
+      "reply": "台长要求核对呼号",
+      "decision": "封存待查",
+      "ending": "留档",
+      "artifact": "原电文与台长批注"
+    },
+    {
+      "path": "BA",
+      "recipient": "驿站",
+      "reply": "信使送回手写路单",
+      "decision": "核验后转发",
+      "ending": "送达",
+      "artifact": "驿站签收单"
+    },
+    {
+      "path": "BB",
+      "recipient": "驿站",
+      "reply": "信使送回手写路单",
+      "decision": "封存待查",
+      "ending": "留档",
+      "artifact": "原电文与信使路单"
+    }
+  ]
+}

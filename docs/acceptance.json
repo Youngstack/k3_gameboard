@@ -1,0 +1,518 @@
+[
+  {
+    "id": "G00",
+    "name": "固定接口与试验边界",
+    "owner": "主 Agent",
+    "dep": [],
+    "goal": "定义三天短篇、存档格式、设备参数和测试数据。经典 Zif 与新游戏各自独立启动。",
+    "files": [
+      "docs/scope.md",
+      "contracts/story.schema.json",
+      "contracts/pack.schema.json",
+      "contracts/save.schema.json",
+      "contracts/action-v1.json",
+      "profiles/k3-portrait.json",
+      "tests/fixtures/routes.json",
+      "tests/fixtures/clock.json",
+      "docs/k3-recovery.md"
+    ],
+    "command": "make contracts",
+    "fallback": "接口冲突由主 Agent 统一修改并增加版本测试。未经通过的合同只供桌面开发。",
+    "checks": [
+      {
+        "id": "G00-01",
+        "where": "主机",
+        "method": "对最小样例和错误类型、缺字段、未知操作、重复 ID 的样例执行校验。",
+        "expect": "正例全收，反例逐个拒绝并定位文件和字段。",
+        "evidence": "contracts.json"
+      },
+      {
+        "id": "G00-02",
+        "where": "评审",
+        "method": "核对目标、动作枚举、四条路径和两种结局，检查真机退出手册。",
+        "expect": "路径均有预期结果，测试目录与原有应用隔离，有超时和人工退出两条路径。",
+        "evidence": "scope-review.md"
+      }
+    ]
+  },
+  {
+    "id": "G01",
+    "name": "K3 可执行性与安全退出",
+    "owner": "设备",
+    "dep": [
+      "G00"
+    ],
+    "goal": "确认游戏程序能独立启动，优先消除设备兼容性与原厂界面冲突风险。",
+    "files": [
+      "toolchain/k3.cmake",
+      "tools/build-k3.sh",
+      "device/probe.sh",
+      "device/launch-test.sh",
+      "device/stop.sh",
+      "src/platform/k3/selftest.c",
+      "dist/k3/probe"
+    ],
+    "command": "make k3-probe",
+    "fallback": "依赖缺失先改交叉编译配置。界面无法恢复即停止真机联调，保留桌面分支。",
+    "checks": [
+      {
+        "id": "G01-01",
+        "where": "主机",
+        "method": "记录编译器、架构、动态加载器和依赖，检查安装清单。",
+        "expect": "目标适配 ARMv6，依赖均有来源，未捆绑未确认许可的二进制。",
+        "evidence": "build-info.txt"
+      },
+      {
+        "id": "G01-02",
+        "where": "K3",
+        "method": "在独立测试目录执行 probe --self-test，检查分辨率、可写空间、FBInk 路径和返回码。",
+        "expect": "无缺库及非法指令，返回 0，记录实际帧缓冲参数，未改动根文件系统。",
+        "evidence": "selftest.log"
+      },
+      {
+        "id": "G01-03",
+        "where": "K3",
+        "method": "分别正常退出、触发测试超时、模拟子进程异常退出，逐次核对原厂界面和输入。",
+        "expect": "三次都能恢复，按键功能正常，无孤儿进程或残留输入占用，退出路径不依赖网络。",
+        "evidence": "exit-recovery.md"
+      }
+    ]
+  },
+  {
+    "id": "G02",
+    "name": "中文样张与阅读基线",
+    "owner": "排版",
+    "dep": [
+      "G00"
+    ],
+    "goal": "确定竖屏中文排版、字体授权、灰阶与字号。先交付能够上屏的静态样张。",
+    "files": [
+      "tools/render.py",
+      "layout/portrait.json",
+      "assets/fonts/NOTICE.md",
+      "tests/fixtures/zh-stress.txt",
+      "dist/proofs/zh-24.pgm",
+      "dist/proofs/zh-26.pgm",
+      "dist/proofs/zh-28.pgm"
+    ],
+    "command": "make proofs",
+    "fallback": "缺字按码位补齐合规备用字体。正文改分页，长选项重排，不靠无限缩字号过关。",
+    "checks": [
+      {
+        "id": "G02-01",
+        "where": "主机",
+        "method": "生成 24、26、28 px 三档，检查滇、腾、缅、畹町、驼峰、引号、破折号、数字、电报码和长选项。",
+        "expect": "P5 灰度 600×800，像素限定 0、17 至 255 共 16 档，缺字、溢出、重叠、禁则错误均为 0。",
+        "evidence": "glyph-layout.json"
+      },
+      {
+        "id": "G02-02",
+        "where": "主机",
+        "method": "锁定字体及渲染器版本，在同一构建环境连续输出两次，核对文件和字体许可。",
+        "expect": "两次像素哈希一致，字库来源、版本、授权及所有样张哈希可追溯。",
+        "evidence": "proof-manifest.json"
+      },
+      {
+        "id": "G02-03",
+        "where": "K3",
+        "method": "通过已验证 FBInk 路径逐张上屏，同光线、同距离拍照，读一遍完整短文和选项。",
+        "expect": "选出一档正文及行距。逐字可辨，末行和按键提示完整。保存三张照片及选择理由。",
+        "evidence": "typography.md"
+      }
+    ]
+  },
+  {
+    "id": "G03",
+    "name": "首次中文交互样机",
+    "owner": "设备",
+    "dep": [
+      "G01",
+      "G02"
+    ],
+    "goal": "用来电页和两张静态档案页打通中文阅读、按键选择、翻档和退出。此时不要求完整游戏引擎。",
+    "files": [
+      "src/platform/k3/input.c",
+      "src/platform/k3/display.c",
+      "profiles/k3-keys.json",
+      "tests/k3/page-demo.c",
+      "dist/k3/page-demo",
+      "device/input-test.md"
+    ],
+    "command": "make page-demo",
+    "fallback": "输入冲突先停用对应键，回到限时监听。残影明显用全刷复核，延迟超标再比较常驻渲染。",
+    "checks": [
+      {
+        "id": "G03-01",
+        "where": "K3",
+        "method": "先只读枚举事件节点，再逐键记录按下、重复、松开。验证 A/B、五向确认、翻页、返回和退出组合。",
+        "expect": "每个必需动作至少有一个可用键，左右翻页键分别实测；原厂应用未同步执行动作。",
+        "evidence": "keymap.json"
+      },
+      {
+        "id": "G03-02",
+        "where": "K3",
+        "method": "进入来电页，选择、确认、打开两页档案、返回、退出。混合 30 次确认含长按和刷新期间连按。",
+        "expect": "30 次有效确认恰好 30 次提交，无跨页误触、漏按或原厂误操作，唤醒键不作选择。",
+        "evidence": "input-trace.csv"
+      },
+      {
+        "id": "G03-03",
+        "where": "K3",
+        "method": "录制 20 次正常翻页及 20 次黑白交替，按键到画面稳定逐帧计时，每组单列。",
+        "expect": "正常翻页 P95 目标 ≤1.5 秒，记录两组 P50/P95。全刷后无可辨旧字，退出回到原界面。",
+        "evidence": "latency.csv"
+      }
+    ]
+  },
+  {
+    "id": "G04",
+    "name": "作者工具与故事包",
+    "owner": "内容",
+    "dep": [
+      "G00",
+      "G02"
+    ],
+    "goal": "让作者用 UTF-8 写剧情，自动检查引用、状态组合和页面，再产出离线资源包。",
+    "files": [
+      "stories/dianxi/episode01.yaml",
+      "stories/dianxi/archive.md",
+      "stories/dianxi/sources.md",
+      "tools/storyc.py",
+      "tools/validate.py",
+      "tools/preview.py",
+      "dist/dianxi/manifest.json",
+      "dist/dianxi/story.json",
+      "dist/dianxi/pages/",
+      "dist/preview/index.html"
+    ],
+    "command": "make story-pack",
+    "fallback": "报告源文件行号和出错路径，拒绝生成候选包。组合数过大优先收紧表现变量。",
+    "checks": [
+      {
+        "id": "G04-01",
+        "where": "主机",
+        "method": "检查重复节点、断链、死路、无出口循环、非法条件、重复奖励、未知键及路径越界。",
+        "expect": "反例逐项被拦截，正式样例全部可达，每个可达状态均可继续、等待或结束。",
+        "evidence": "story-lint.json"
+      },
+      {
+        "id": "G04-02",
+        "where": "主机",
+        "method": "枚举四条路线以及所有档案页，逐页对照源文、图片、按键与目标节点。",
+        "expect": "文字及选项与运行逻辑一一对应，所有可达变体有图，缺图、错绑、未引用页均为 0。",
+        "evidence": "page-map.json"
+      },
+      {
+        "id": "G04-03",
+        "where": "主机",
+        "method": "同输入打包两次；另改动一个像素、删除一页、改包版本并尝试加载。",
+        "expect": "内容清单可复现，损坏及不兼容包在切换前拒绝，报告总字节、页数及安装空间预算。",
+        "evidence": "pack-check.json"
+      },
+      {
+        "id": "G04-04",
+        "where": "评审",
+        "method": "逐项审读三天剧情、地名与电文；标明虚构人物和史实来源。",
+        "expect": "四条路线具有可解释后果，虚构电文不会被呈现为史料，史实断言附来源或改为虚构。",
+        "evidence": "editorial.md"
+      }
+    ]
+  },
+  {
+    "id": "G05",
+    "name": "状态机与桌面回放",
+    "owner": "引擎",
+    "dep": [
+      "G00"
+    ],
+    "goal": "编写不依赖屏幕的纯逻辑核心。桌面与 K3 共用同一份规则代码。",
+    "files": [
+      "src/core/state.c",
+      "src/core/rules.c",
+      "src/core/pack.c",
+      "src/core/actions.h",
+      "src/host/replay.c",
+      "tests/test_routes.py",
+      "tests/test_pack.py"
+    ],
+    "command": "make test-core",
+    "fallback": "逐事件比较首个分歧状态。禁止通过手改基准结果掩盖错误，预期变更由 QA 复核。",
+    "checks": [
+      {
+        "id": "G05-01",
+        "where": "主机",
+        "method": "以最小逻辑包回放 AA、AB、BA、BB，断言回信、收件人、选择记录、结局及奖励。",
+        "expect": "四条路径逐步匹配独立预期，两个结局都能到达。同输入重复 100 轮无漂移。",
+        "evidence": "routes.json"
+      },
+      {
+        "id": "G05-02",
+        "where": "主机",
+        "method": "测试非法键、重复事件、确认前返回、翻页、查档、已读信件反复查看与结局重入。",
+        "expect": "未确认不改承诺状态。返回原页和选择位置，档案不推进日期，物品和结局只结算一次。",
+        "evidence": "actions.json"
+      },
+      {
+        "id": "G05-03",
+        "where": "主机",
+        "method": "向目标加载器输入截断数据、未知操作、过长字段和错误包版本。",
+        "expect": "拒绝加载，无崩溃、越界或存档写入，错误可识别。",
+        "evidence": "loader.json"
+      }
+    ]
+  },
+  {
+    "id": "G06",
+    "name": "存档一致性与故障恢复",
+    "owner": "引擎",
+    "dep": [
+      "G05",
+      "G03"
+    ],
+    "goal": "每次有效选择先提交存档，再显示结果。旧存档和旧程序可配套回退。",
+    "files": [
+      "src/core/save.c",
+      "src/platform/k3/storage.c",
+      "tests/fixtures/recovery.json",
+      "tests/test_recovery.py",
+      "docs/save-compat.md"
+    ],
+    "command": "make test-save",
+    "fallback": "写入失败停在可重试页面，保留最后有效槽。双槽均坏时提示备份与人工恢复，禁止自动清档。",
+    "checks": [
+      {
+        "id": "G06-01",
+        "where": "主机",
+        "method": "在临时文件写入、关闭、替换、切换后未刷屏等点注入进程退出，每点重放 20 次。",
+        "expect": "恢复完整旧状态或新状态，序列号与奖励一致，半次选择和重复发放均为 0。",
+        "evidence": "faults.json"
+      },
+      {
+        "id": "G06-02",
+        "where": "主机",
+        "method": "模拟磁盘写满、只读、坏校验、双坏档、旧存档及版本不兼容。",
+        "expect": "不虚报提交。单坏档回退，双坏档保留原件，不兼容时拒绝覆盖并给出恢复办法。",
+        "evidence": "bad-save.json"
+      },
+      {
+        "id": "G06-03",
+        "where": "K3",
+        "method": "在测试目录的真实文件系统轮换 A/B 槽 50 次，模拟终止进程再启动，核对序号与页面。",
+        "expect": "50 次提交读回一致，进程中断后可恢复；不将此结果外推为突然断电保证。",
+        "evidence": "device-save.log"
+      }
+    ]
+  },
+  {
+    "id": "G07",
+    "name": "自然日解锁与补玩",
+    "owner": "引擎",
+    "dep": [
+      "G05",
+      "G03"
+    ],
+    "goal": "按上海自然日开放章节，离线和休眠均可补玩。正式版不提供测试调时入口。",
+    "files": [
+      "src/core/calendar.c",
+      "src/host/fake_clock.c",
+      "tests/test_clock.py",
+      "docs/time-policy.md"
+    ],
+    "command": "make test-calendar",
+    "fallback": "时间不可靠时保留已开放内容，暂停新增解锁并提示核对；绝不改系统时钟。",
+    "checks": [
+      {
+        "id": "G07-01",
+        "where": "主机",
+        "method": "注入 23:59 到 00:01、同日重启、跨月、跨年、闰日与离线三日场景。",
+        "expect": "按本地日期差开放，重复进入不重复发奖，未完成章节依次补玩，不代替玩家做选择。",
+        "evidence": "calendar.json"
+      },
+      {
+        "id": "G07-02",
+        "where": "主机",
+        "method": "回拨日期、注入异常未来时间和未校准时间，检查正式构建。",
+        "expect": "不重锁，不自动跨异常日期。校准后可继续；正式构建不接受测试时间参数。",
+        "evidence": "clock-guard.json"
+      },
+      {
+        "id": "G07-03",
+        "where": "K3",
+        "method": "对照手机记录设备日期，离线跨一个实际午夜后手动唤醒或启动，再重启一次。",
+        "expect": "本地日期与上海一致，只新增应开放章节，未完剧情仍在，未注册 RTC 闹钟。",
+        "evidence": "midnight.md"
+      }
+    ]
+  },
+  {
+    "id": "G08",
+    "name": "完整试玩与跨端一致性",
+    "owner": "主 Agent",
+    "dep": [
+      "G03",
+      "G04",
+      "G06",
+      "G07"
+    ],
+    "goal": "整合桌面预览、K3 竖屏、故事包、时间和持久化。完成首个可交给用户连续试玩的版本。",
+    "files": [
+      "src/app/main.c",
+      "src/app/session.c",
+      "src/host/player.c",
+      "dist/k3/dianxi",
+      "dist/host/dianxi",
+      "tests/e2e/replay.py",
+      "tests/e2e/k3-runbook.md"
+    ],
+    "command": "make demo",
+    "fallback": "发现差异先保留存档、输入序列和包哈希，分别定位规则、时间、显示和输入，不在设备上直接改剧情。",
+    "checks": [
+      {
+        "id": "G08-01",
+        "where": "主机",
+        "method": "用发布候选包执行四条路线，在每个可存位置退出重进，再执行查档、跨日和回拨组合。",
+        "expect": "状态摘要和页面 ID 逐步匹配预期，存档与界面同步，断点续玩不影响结局。",
+        "evidence": "e2e-host.json"
+      },
+      {
+        "id": "G08-02",
+        "where": "K3",
+        "method": "飞行模式下用测试版本按四条脚本回放，另用实体键走完一条完整路径。",
+        "expect": "四条状态摘要与主机相同，实操无错键、缺页或跳段，保存各节点实拍和脱敏事件记录。",
+        "evidence": "e2e-k3.md"
+      },
+      {
+        "id": "G08-03",
+        "where": "K3",
+        "method": "分别在选项页、档案第二页和结局页休眠，拔 USB，手动唤醒或重新进入。",
+        "expect": "三轮均有休眠与恢复日志，原厂屏保可接管。回到最近保存的阅读位置，唤醒键不提交。",
+        "evidence": "resume.md"
+      }
+    ]
+  },
+  {
+    "id": "G09",
+    "name": "独立验收与回归",
+    "owner": "QA",
+    "dep": [
+      "G08"
+    ],
+    "goal": "冻结候选构建，检查中文可读性、长时间稳定性及设备资源。评审与实现分离。",
+    "files": [
+      "tests/regression/run.py",
+      "tests/k3/acceptance.md",
+      "tests/k3/power.csv",
+      "reports/defects.md",
+      "reports/acceptance.md"
+    ],
+    "command": "make regression",
+    "fallback": "崩溃、丢档、无法退出、中文缺字、按键误提交或剧情阻断均退回责任模块。修复后重跑受影响路径及四线回归。",
+    "checks": [
+      {
+        "id": "G09-01",
+        "where": "主机",
+        "method": "对候选包运行合同、打包、路径、时钟和故障套件，另跑 1000 个含无效动作的有界序列。",
+        "expect": "固定随机种子可重放，无崩溃、非法状态、重复奖励或存档回退，留存失败最小序列。",
+        "evidence": "regression.json"
+      },
+      {
+        "id": "G09-02",
+        "where": "K3",
+        "method": "离线完成 3 个真实自然日试玩，累计 200 次页面切换、10 次重启，记录可用内存、文件及响应。",
+        "expect": "两次自然跨日正确，0 崩溃、0 丢档、0 错选，无持续资源增长，全程能恢复原厂阅读。",
+        "evidence": "soak.md"
+      },
+      {
+        "id": "G09-03",
+        "where": "K3",
+        "method": "Wi-Fi 关闭、拔 USB，相同电池与相近初始电量下对照原厂待机和游戏待机各 8 小时。",
+        "expect": "两组均记录深睡、唤醒次数及电量变化。游戏无持续唤醒；额外掉电超过 2 个百分点需复测并解释，否则阻断。",
+        "evidence": "power.csv"
+      },
+      {
+        "id": "G09-04",
+        "where": "评审",
+        "method": "独立核对候选包版本、证据索引、未修复问题及人工可读性结论。",
+        "expect": "全部必测项有同一候选版本的有效结果或可追溯复用依据，阻断缺陷清零。",
+        "evidence": "qa-signoff.md"
+      }
+    ]
+  },
+  {
+    "id": "G10",
+    "name": "发布、安装与可回退升级",
+    "owner": "主 Agent",
+    "dep": [
+      "G09"
+    ],
+    "goal": "交付可离线安装的游戏和内容包，保持 Zif、Cinema 365 及用户文档独立。",
+    "files": [
+      "release/dianxi-k3-v0.1.0.zip",
+      "release/SHA256SUMS",
+      "device/launch.sh",
+      "release/INSTALL.zh-CN.md",
+      "release/ROLLBACK.zh-CN.md",
+      "release/CHANGELOG.md",
+      "release/THIRD-PARTY.md",
+      "release/evidence-index.json"
+    ],
+    "command": "make release-candidate",
+    "fallback": "新版本自检失败即切回配套旧程序、故事和备份存档。卸载默认保留用户存档。",
+    "checks": [
+      {
+        "id": "G10-01",
+        "where": "主机",
+        "method": "从干净目录重建包，校验清单、依赖、授权、缺失资源、损坏包及正式版参数。",
+        "expect": "完整包可验证，篡改被拒绝，无调时入口、个人日志或私有字体。记录构建及内容版本。",
+        "evidence": "release-check.json"
+      },
+      {
+        "id": "G10-02",
+        "where": "K3",
+        "method": "演练全新安装、脱离电脑启动退出、升级、坏包拒绝、回滚、卸载保档及重装。",
+        "expect": "脱离电脑可启动并退出，旧版可读配套存档，保留进度，原厂阅读和其他应用不受影响。",
+        "evidence": "install-rollback.md"
+      },
+      {
+        "id": "G10-03",
+        "where": "评审",
+        "method": "主 Agent 复核 QA 签字、实机证据、构建哈希及已知限制。",
+        "expect": "所有必测项有证据且复核通过，发布说明明确支持机型、中文范围、启动方式和待开发能力。",
+        "evidence": "release-decision.md"
+      }
+    ]
+  },
+  {
+    "id": "X01",
+    "name": "定时唤醒与扩展验证",
+    "owner": "设备",
+    "dep": [
+      "G10"
+    ],
+    "goal": "独立实验。用户有无人值守展示需求时再决定是否纳入后续发布。",
+    "files": [
+      "experiments/rtc/plan.md",
+      "experiments/rtc/wake.c",
+      "experiments/rtc/disable.sh",
+      "experiments/rtc/power.csv"
+    ],
+    "command": "make rtc-lab",
+    "fallback": "任何一次无故唤醒、提前解锁、无法回睡或无法撤销都回到手动模式，保留原有唤醒设置。",
+    "checks": [
+      {
+        "id": "X01-01",
+        "where": "K3",
+        "method": "隔离其他定时任务，独立复测 3 次 180 秒唤醒、一次跨夜，另模拟提前醒来。",
+        "expect": "3/3 可证实 RTC 来源，记录误差；未到上海日期边界不解锁，换图后回睡，手动唤醒正常。",
+        "evidence": "rtc.md"
+      },
+      {
+        "id": "X01-02",
+        "where": "K3",
+        "method": "与手动模式各做一次同条件 72 小时比较，再禁用实验并核对系统状态。",
+        "expect": "记录每次唤醒、实际耗电差和误差，撤销后无残留定时任务。是否启用另行决策。",
+        "evidence": "rtc-power.csv"
+      }
+    ]
+  }
+]
