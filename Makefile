@@ -39,3 +39,22 @@ test-m1: contracts demo-host
 	$(PYTHON) tests/test_host_preview.py
 	$(PYTHON) -m unittest discover -s tests/acceptance -v
 	@if [ "$$(uname -s)" = Linux ]; then sh tests/k3/run.sh; else printf '%s\n' 'SKIP Linux-only evdev and launcher host simulations'; fi
+
+LAB := experiments/k3-telegraph
+.PHONY: telegraph-assets telegraph-host test-telegraph telegraph-k3
+telegraph-assets:
+	$(PYTHON) $(LAB)/assets.py dist/telegraph/pages
+
+dist/host/telegraph-lab: $(LAB)/run.c $(LAB)/lab.c $(LAB)/lab.h src/platform/k3/input.c src/platform/k3/display.c src/platform/k3/platform.h
+	mkdir -p dist/host
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(HOST_FLAGS) -I src $(LAB)/run.c $(LAB)/lab.c src/platform/k3/input.c src/platform/k3/display.c -lrt -o $@
+
+telegraph-host: telegraph-assets dist/host/telegraph-lab
+	printf '%s\n' A NEXT B NEXT NEXT OK A A FULL EXIT | dist/host/telegraph-lab --pages dist/telegraph/pages --script
+
+test-telegraph: telegraph-assets dist/host/telegraph-lab
+	$(PYTHON) $(LAB)/test_lab.py
+
+telegraph-k3: telegraph-assets
+	sh tools/build-k3.sh page-demo dist/telegraph/page-demo $(LAB)/run.c $(LAB)/lab.c
+	cp device/launch-test.sh device/stop.sh device/guard-process.sh dist/telegraph/

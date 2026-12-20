@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <sys/prctl.h>
 #include <sys/stat.h>
@@ -48,7 +49,8 @@ static int stop_child(pid_t child, int reason)
     return -1;
 }
 
-static int run_fbink(const char *fbink, const char *image, unsigned timeout_ms)
+static int run_fbink(const char *fbink, const char *image, unsigned timeout_ms,
+                     const char *offset)
 {
     int64_t start;
     pid_t child, parent;
@@ -71,7 +73,9 @@ static int run_fbink(const char *fbink, const char *image, unsigned timeout_ms)
         if (setpgid(0, 0) != 0 || prctl(PR_SET_PDEATHSIG, SIGKILL, 0, 0, 0) != 0 ||
             getppid() != parent)
             _exit(126);
-        if (image) {
+        if (image && offset) {
+            execl(fbink, fbink, "-g", offset, "-i", image, (char *)NULL);
+        } else if (image) {
             execl(fbink, fbink, "-f", "-i", image, (char *)NULL);
         } else {
             int nullfd = open("/dev/null", O_WRONLY);
@@ -119,10 +123,22 @@ int k3_display_draw(const char *fbink, const char *image, unsigned timeout_ms)
         errno = EINVAL;
         return -1;
     }
-    return run_fbink(fbink, image, timeout_ms);
+    return run_fbink(fbink, image, timeout_ms, NULL);
 }
 
 int k3_display_check(const char *fbink, unsigned timeout_ms)
 {
-    return run_fbink(fbink, NULL, timeout_ms);
+    return run_fbink(fbink, NULL, timeout_ms, NULL);
+}
+
+int k3_display_patch(const char *fbink, const char *image,
+                     unsigned x, unsigned y, unsigned timeout_ms)
+{
+    char offset[32];
+    if (!image || x >= 600 || y >= 800) {
+        errno = EINVAL;
+        return -1;
+    }
+    (void)snprintf(offset, sizeof offset, "x=%u,y=%u", x, y);
+    return run_fbink(fbink, image, timeout_ms, offset);
 }
