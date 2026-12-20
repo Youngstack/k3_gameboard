@@ -29,6 +29,9 @@ int k3_map_load(const char *path, uint32_t dest[K3_KEY_CAPACITY]);
 int k3_event_open_readonly(const char *path);
 
 int k3_display_draw(const char *absolute_fbink, const char *absolute_pgm, unsigned timeout_ms);
+/* Caller supplies a cropped image wholly within the portrait viewport. */
+int k3_display_patch(const char *absolute_fbink, const char *absolute_pgm,
+                     unsigned x, unsigned y, unsigned timeout_ms);
 int k3_display_check(const char *absolute_fbink, unsigned timeout_ms);
 int64_t k3_now_ms(void);
 

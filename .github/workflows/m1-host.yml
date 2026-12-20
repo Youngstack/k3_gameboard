@@ -20,3 +20,4 @@ jobs:
           python -m pip install -r requirements-m1.txt
       - run: make check
       - run: make test-m1
+      - run: make test-telegraph
