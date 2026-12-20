@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "timezone": "Asia/Shanghai",
+  "cases": [
+    {
+      "id": "midnight",
+      "start": "2026-12-20T23:59:00+08:00",
+      "observed": "2026-12-21T00:01:00+08:00",
+      "previous": 1,
+      "expected": 2
+    },
+    {
+      "id": "rollback",
+      "start": "2026-12-20T23:59:00+08:00",
+      "observed": "2026-12-20T22:00:00+08:00",
+      "previous": 2,
+      "expected": 2
+    },
+    {
+      "id": "leap-day",
+      "start": "2028-02-28T12:00:00+08:00",
+      "observed": "2028-03-01T00:00:00+08:00",
+      "previous": 1,
+      "expected": 3
+    },
+    {
+      "id": "future-guard",
+      "start": "2026-12-20T23:59:00+08:00",
+      "observed": "2090-01-01T00:00:00+08:00",
+      "trusted": false,
+      "previous": 1,
+      "expected": 1
+    }
+  ]
+}

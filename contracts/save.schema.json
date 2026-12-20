@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dianxi save v1",
+  "type": "object",
+  "required": [
+    "save_version",
+    "story_id",
+    "revision",
+    "slot_seq",
+    "node_id",
+    "page",
+    "view_stack",
+    "flags",
+    "inventory",
+    "choices",
+    "start_day",
+    "max_day",
+    "applied_ids",
+    "checksum"
+  ],
+  "properties": {
+    "save_version": {
+      "const": 1
+    },
+    "story_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "slot_seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "node_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23
+    },
+    "view_stack": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node_id",
+          "page"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 8
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "start_day": {
+      "type": "string",
+      "format": "date"
+    },
+    "max_day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "applied_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "checksum": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    }
+  },
+  "additionalProperties": false
+}

@@ -7,7 +7,55 @@
       "reply": "台长要求核对呼号",
       "decision": "核验后转发",
       "ending": "送达",
-      "artifact": "电台回执"
+      "artifact": "电台回执",
+      "steps": [
+        {
+          "action": "SELECT_A",
+          "node": "call",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-2",
+          "recipient": "电台"
+        },
+        {
+          "action": "DAY_2",
+          "node": "reply-a",
+          "reply": "台长要求核对呼号"
+        },
+        {
+          "action": "ARCHIVE",
+          "node": "archive-1",
+          "progress_unchanged": true
+        },
+        {
+          "action": "NEXT",
+          "node": "archive-2",
+          "progress_unchanged": true
+        },
+        {
+          "action": "BACK",
+          "node": "reply-a",
+          "progress_unchanged": true
+        },
+        {
+          "action": "SELECT_A",
+          "node": "reply-a",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-3",
+          "decision": "核验后转发"
+        },
+        {
+          "action": "DAY_3",
+          "node": "ending-aa",
+          "ending": "送达",
+          "artifact": "电台回执"
+        }
+      ]
     },
     {
       "path": "AB",
@@ -15,7 +63,55 @@
       "reply": "台长要求核对呼号",
       "decision": "封存待查",
       "ending": "留档",
-      "artifact": "原电文与台长批注"
+      "artifact": "原电文与台长批注",
+      "steps": [
+        {
+          "action": "SELECT_A",
+          "node": "call",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-2",
+          "recipient": "电台"
+        },
+        {
+          "action": "DAY_2",
+          "node": "reply-a",
+          "reply": "台长要求核对呼号"
+        },
+        {
+          "action": "ARCHIVE",
+          "node": "archive-1",
+          "progress_unchanged": true
+        },
+        {
+          "action": "NEXT",
+          "node": "archive-2",
+          "progress_unchanged": true
+        },
+        {
+          "action": "BACK",
+          "node": "reply-a",
+          "progress_unchanged": true
+        },
+        {
+          "action": "SELECT_B",
+          "node": "reply-a",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-3",
+          "decision": "封存待查"
+        },
+        {
+          "action": "DAY_3",
+          "node": "ending-ab",
+          "ending": "留档",
+          "artifact": "原电文与台长批注"
+        }
+      ]
     },
     {
       "path": "BA",
@@ -23,7 +119,55 @@
       "reply": "信使送回手写路单",
       "decision": "核验后转发",
       "ending": "送达",
-      "artifact": "驿站签收单"
+      "artifact": "驿站签收单",
+      "steps": [
+        {
+          "action": "SELECT_B",
+          "node": "call",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-2",
+          "recipient": "驿站"
+        },
+        {
+          "action": "DAY_2",
+          "node": "reply-b",
+          "reply": "信使送回手写路单"
+        },
+        {
+          "action": "ARCHIVE",
+          "node": "archive-1",
+          "progress_unchanged": true
+        },
+        {
+          "action": "NEXT",
+          "node": "archive-2",
+          "progress_unchanged": true
+        },
+        {
+          "action": "BACK",
+          "node": "reply-b",
+          "progress_unchanged": true
+        },
+        {
+          "action": "SELECT_A",
+          "node": "reply-b",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-3",
+          "decision": "核验后转发"
+        },
+        {
+          "action": "DAY_3",
+          "node": "ending-ba",
+          "ending": "送达",
+          "artifact": "驿站签收单"
+        }
+      ]
     },
     {
       "path": "BB",
@@ -31,7 +175,55 @@
       "reply": "信使送回手写路单",
       "decision": "封存待查",
       "ending": "留档",
-      "artifact": "原电文与信使路单"
+      "artifact": "原电文与信使路单",
+      "steps": [
+        {
+          "action": "SELECT_B",
+          "node": "call",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-2",
+          "recipient": "驿站"
+        },
+        {
+          "action": "DAY_2",
+          "node": "reply-b",
+          "reply": "信使送回手写路单"
+        },
+        {
+          "action": "ARCHIVE",
+          "node": "archive-1",
+          "progress_unchanged": true
+        },
+        {
+          "action": "NEXT",
+          "node": "archive-2",
+          "progress_unchanged": true
+        },
+        {
+          "action": "BACK",
+          "node": "reply-b",
+          "progress_unchanged": true
+        },
+        {
+          "action": "SELECT_B",
+          "node": "reply-b",
+          "committed": false
+        },
+        {
+          "action": "CONFIRM",
+          "node": "wait-day-3",
+          "decision": "封存待查"
+        },
+        {
+          "action": "DAY_3",
+          "node": "ending-bb",
+          "ending": "留档",
+          "artifact": "原电文与信使路单"
+        }
+      ]
     }
   ]
 }

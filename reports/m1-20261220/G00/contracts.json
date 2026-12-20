@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "environment": "host",
+  "python": "3.12.16",
+  "jsonschema": "4.26.0",
+  "command": "make contracts",
+  "positive_examples": [
+    "story",
+    "pack",
+    "save"
+  ],
+  "test_groups": 5,
+  "negative_checks": [
+    "missing field",
+    "invalid data type",
+    "unknown action",
+    "unknown node",
+    "duplicate ID",
+    "path traversal or trailing LF",
+    "invalid date or incompatible version"
+  ]
+}

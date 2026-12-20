@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dianxi pack v1",
+  "type": "object",
+  "required": [
+    "pack_version",
+    "story_id",
+    "revision",
+    "engine_min",
+    "profile",
+    "resources"
+  ],
+  "properties": {
+    "pack_version": {
+      "const": 1
+    },
+    "story_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "engine_min": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "profile": {
+      "const": "k3-portrait-v1"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "width",
+          "height",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:[a-z0-9][a-z0-9_-]*/)*[a-z0-9][a-z0-9_-]*\\.[a-z0-9]+(?![\\s\\S])"
+          },
+          "width": {
+            "const": 600
+          },
+          "height": {
+            "const": 800
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 480001,
+            "maximum": 481000
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 128
+    }
+  },
+  "additionalProperties": false
+}

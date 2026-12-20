@@ -1,0 +1,16 @@
+{
+  "pack_version": 1,
+  "story_id": "m1",
+  "revision": 1,
+  "engine_min": 1,
+  "profile": "k3-portrait-v1",
+  "resources": [
+    {
+      "path": "pages/call.pgm",
+      "width": 600,
+      "height": 800,
+      "bytes": 480015,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

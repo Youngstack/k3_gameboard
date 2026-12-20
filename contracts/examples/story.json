@@ -1,0 +1,41 @@
+{
+  "story_version": 1,
+  "story_id": "m1",
+  "revision": 1,
+  "start": "call",
+  "nodes": [
+    {
+      "id": "call",
+      "day": 1,
+      "pages": [
+        "pages/call.pgm"
+      ],
+      "choices": [
+        {
+          "id": "first-a",
+          "action": "SELECT_A",
+          "condition": {
+            "op": "always",
+            "id": null
+          },
+          "effects": [
+            {
+              "id": "first-choice",
+              "op": "set_flag",
+              "value": "radio"
+            }
+          ],
+          "next": "end-a"
+        }
+      ]
+    },
+    {
+      "id": "end-a",
+      "day": 1,
+      "pages": [
+        "pages/end-a.pgm"
+      ],
+      "choices": []
+    }
+  ]
+}
